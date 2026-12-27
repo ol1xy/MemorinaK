@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
         //setContentView(R.layout.activity_main)
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
+        layout.fitsSystemWindows = true
 
         val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT)
         params.weight = 1.toFloat() // единичный вес
