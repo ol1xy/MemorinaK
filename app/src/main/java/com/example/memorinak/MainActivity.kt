@@ -1,18 +1,12 @@
 package com.example.memorinak
 
-
-import android.app.ActionBar
 import android.graphics.Color
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.util.AttributeSet
-import android.util.Log
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -34,7 +28,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //setContentView(R.layout.activity_main)
-        val layout = LinearLayout(applicationContext)
+        val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
 
         val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT)
@@ -44,7 +38,7 @@ class MainActivity : AppCompatActivity() {
         val cardViews = ArrayList<ImageView>()
         for (faceRes in deck) {
             cardViews.add( // вызываем конструктор для создания нового ImageView
-                ImageView(applicationContext).apply {
+                ImageView(this).apply {
                     setImageResource(R.drawable.card_back)
                     layoutParams = params
                     tag = faceRes
@@ -52,12 +46,11 @@ class MainActivity : AppCompatActivity() {
                     adjustViewBounds = true
                     setPadding(16, 16, 16, 16)
                     setBackgroundColor(Color.rgb(200, 230, 201))
-                    Log.d("MEMORINA", resources.getResourceEntryName(faceRes))                })
+                })
         }
 
 
-
-        val rows = Array(4, { LinearLayout(applicationContext) })
+        val rows = Array(4, { LinearLayout(this) })
 
         var count = 0
         for (view in cardViews) {
@@ -71,12 +64,14 @@ class MainActivity : AppCompatActivity() {
         setContentView(layout)
     }
 
-    suspend fun setBackgroundWithDelay(v: View) {
+
+    private suspend fun flipCard(card: ImageView) {
+        val faceRes = card.tag as? Int ?: return
+        card.isClickable = false
+        card.setImageResource(faceRes)
         delay(1000)
-        v.setBackgroundColor(Color.YELLOW)
-        delay(1000)
-        v.visibility = View.INVISIBLE
-        v.isClickable = false
+        card.setImageResource(R.drawable.card_back)
+        card.isClickable = true
     }
 
     suspend fun openCards() {
@@ -85,8 +80,7 @@ class MainActivity : AppCompatActivity() {
 
     // обработчик нажатия на кнопку
     val colorListener = View.OnClickListener() {
-        // запуск функции в фоновом потоке
-        GlobalScope.launch(Dispatchers.Main)
-        { setBackgroundWithDelay(it) }
+        val card = it as? ImageView ?: return@OnClickListener
+        lifecycleScope.launch { flipCard(card) }
     }
 }
