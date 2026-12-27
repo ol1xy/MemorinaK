@@ -17,6 +17,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+
+    val faces = listOf(
+        R.drawable.card_sun,
+        R.drawable.card_brain,
+        R.drawable.card_note,
+        R.drawable.card_candle,
+        R.drawable.card_cookie,
+        R.drawable.card_glasses,
+        R.drawable.card_snowflake,
+        R.drawable.card_umbrella
+    )
+
+    val deck = (faces + faces).shuffled()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //setContentView(R.layout.activity_main)
@@ -25,25 +39,31 @@ class MainActivity : AppCompatActivity() {
 
         val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT)
         params.weight = 1.toFloat() // единичный вес
+        params.setMargins(8, 8, 8, 8)
 
-        val catViews = ArrayList<ImageView>()
-        for (i in 1..16) {
-            catViews.add( // вызываем конструктор для создания нового ImageView
+        val cardViews = ArrayList<ImageView>()
+        for (faceRes in deck) {
+            cardViews.add( // вызываем конструктор для создания нового ImageView
                 ImageView(applicationContext).apply {
-                    setImageResource(R.drawable.squarecat)
+                    setImageResource(R.drawable.card_back)
                     layoutParams = params
-                    tag = "cat" // TODO: указать тег в зависимости от картинки
+                    tag = faceRes
                     setOnClickListener(colorListener)
-                })
+                    adjustViewBounds = true
+                    setPadding(16, 16, 16, 16)
+                    setBackgroundColor(Color.rgb(200, 230, 201))
+                    Log.d("MEMORINA", resources.getResourceEntryName(faceRes))                })
         }
 
-        val rows = Array(4, { LinearLayout(applicationContext)})
+
+
+        val rows = Array(4, { LinearLayout(applicationContext) })
 
         var count = 0
-        for (view in catViews) {
+        for (view in cardViews) {
             val row: Int = count / 4
             rows[row].addView(view)
-            count ++
+            count++
         }
         for (row in rows) {
             layout.addView(row)
@@ -66,7 +86,7 @@ class MainActivity : AppCompatActivity() {
     // обработчик нажатия на кнопку
     val colorListener = View.OnClickListener() {
         // запуск функции в фоновом потоке
-        GlobalScope.launch (Dispatchers.Main)
+        GlobalScope.launch(Dispatchers.Main)
         { setBackgroundWithDelay(it) }
     }
 }
