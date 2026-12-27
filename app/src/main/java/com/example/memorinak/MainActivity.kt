@@ -24,6 +24,8 @@ class MainActivity : AppCompatActivity() {
     )
 
     val deck = (faces + faces).shuffled()
+    private var firstCard: ImageView? = null
+    private var openCardsCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,13 +68,19 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-    private suspend fun flipCard(card: ImageView) {
-        val faceRes = card.tag as? Int ?: return
-        card.isClickable = false
-        card.setImageResource(faceRes)
+    private suspend fun resolvePair(first: ImageView, second: ImageView) {
         delay(1000)
-        card.setImageResource(R.drawable.card_back)
-        card.isClickable = true
+        if (first.tag == second.tag) {
+            first.visibility = View.INVISIBLE
+            second.visibility = View.INVISIBLE
+        } else {
+            first.setImageResource(R.drawable.card_back)
+            second.setImageResource(R.drawable.card_back)
+            first.isClickable = true
+            second.isClickable = true
+        }
+        firstCard = null
+        openCardsCount = 0
     }
 
     suspend fun openCards() {
@@ -80,8 +88,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     // обработчик нажатия на кнопку
-    val colorListener = View.OnClickListener() {
+    val colorListener = View.OnClickListener {
         val card = it as? ImageView ?: return@OnClickListener
-        lifecycleScope.launch { flipCard(card) }
+        val faceRes = card.tag as? Int ?: return@OnClickListener
+
+        when (openCardsCount) {
+            0 -> {
+                card.setImageResource(faceRes)
+                card.isClickable = false
+                firstCard = card
+                openCardsCount = 1
+            }
+            1 -> {
+                val first = firstCard ?: return@OnClickListener
+                openCardsCount = 2
+                card.isClickable = false
+                card.setImageResource(faceRes)
+                lifecycleScope.launch { resolvePair(first, card) }
+            }
+            else -> return@OnClickListener
+        }
     }
 }
