@@ -1,5 +1,6 @@
 package com.example.memorinak
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -26,6 +27,8 @@ class MainActivity : AppCompatActivity() {
     val deck = (faces + faces).shuffled()
     private var firstCard: ImageView? = null
     private var openCardsCount = 0
+    private var pairsLeft = faces.size
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +76,10 @@ class MainActivity : AppCompatActivity() {
         if (first.tag == second.tag) {
             first.visibility = View.INVISIBLE
             second.visibility = View.INVISIBLE
+            pairsLeft--
+            if (pairsLeft == 0) {
+                showWinDialog()
+            }
         } else {
             first.setImageResource(R.drawable.card_back)
             second.setImageResource(R.drawable.card_back)
@@ -83,11 +90,7 @@ class MainActivity : AppCompatActivity() {
         openCardsCount = 0
     }
 
-    suspend fun openCards() {
 
-    }
-
-    // обработчик нажатия на кнопку
     val colorListener = View.OnClickListener {
         val card = it as? ImageView ?: return@OnClickListener
         val faceRes = card.tag as? Int ?: return@OnClickListener
@@ -108,5 +111,16 @@ class MainActivity : AppCompatActivity() {
             }
             else -> return@OnClickListener
         }
+    }
+
+    private fun showWinDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Win!")
+            .setMessage("All pairs found")
+            .setCancelable(false)
+            .setPositiveButton("Play again") { _, _ ->
+                recreate()
+            }
+            .show()
     }
 }
